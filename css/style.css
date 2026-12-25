@@ -25,11 +25,16 @@
 }
 
 * { box-sizing: border-box; }
+:root { color-scheme: dark; }
+html { height: 100%; background: #0b201a; }
+html.is-fullscreen-ui { background: #0b241b; }
 html, body { margin: 0; min-height: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 body {
   font-family: var(--font);
   color: var(--text);
-  background: radial-gradient(ellipse at 50% 0%, #164337 0%, #0d2a20 45%, #061510 100%);
+  background-color: #0b201a;
+  /* 顶部 0~14% 与 html / theme-color 完全同色，让系统状态栏融入页面 */
+  background-image: linear-gradient(180deg, #0b201a 0%, #0b201a 14%, #0d2a20 48%, #061510 100%);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   overscroll-behavior: none;
@@ -40,7 +45,7 @@ button:disabled { cursor: not-allowed; }
 [hidden] { display: none !important; }
 
 /* ---------- 背景氛围 ---------- */
-.ambient { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.ambient { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; mask-image: linear-gradient(180deg, transparent 0%, transparent 12%, #000 24%); }
 .ambient-grid {
   position: absolute; inset: 0;
   background-image:
@@ -202,7 +207,11 @@ button:disabled { cursor: not-allowed; }
 .fs-exit:active { transform: translateY(1px); }
 
 /* 沉浸全屏：只显示完整机器本体 */
-body.is-fullscreen-ui { overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #1a4a3b 0%, #0b241b 55%, #05120d 100%); }
+body.is-fullscreen-ui {
+  overflow: hidden;
+  background-color: #0b241b;
+  background-image: linear-gradient(180deg, #0b241b 0%, #0b241b 14%, #133a2d 52%, #05120d 100%);
+}
 body.is-fullscreen-ui .ambient,
 body.is-fullscreen-ui .topbar,
 body.is-fullscreen-ui .hero-status,

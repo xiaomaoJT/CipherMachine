@@ -730,9 +730,15 @@
     device.style.setProperty('--fs-shift-x', ((safe.left - safe.right) / 2) + 'px');
     device.style.setProperty('--fs-shift-y', ((safe.top - safe.bottom) / 2 + PEG_EXTRA * scale / 2) + 'px');
   }
+  function setThemeColor(color) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', color);
+  }
   async function enterFullscreen() {
     A.select();
     document.body.classList.add('is-fullscreen-ui');
+    document.documentElement.classList.add('is-fullscreen-ui');
+    setThemeColor('#0b241b');
     applyFullscreenScale();
     requestAnimationFrame(() => requestAnimationFrame(applyFullscreenScale));
     setTimeout(applyFullscreenScale, 80);
@@ -744,6 +750,8 @@
   }
   function exitFullscreen() {
     document.body.classList.remove('is-fullscreen-ui');
+    document.documentElement.classList.remove('is-fullscreen-ui');
+    setThemeColor('#0b201a');
     $('#device').style.removeProperty('--fs-scale');
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
