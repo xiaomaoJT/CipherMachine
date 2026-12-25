@@ -132,6 +132,7 @@
     };
     if (mode !== 'blitz') save.stage[mode] = config.stage;
     buildBoard();
+    focusNextEmpty(-1);
     syncAll();
     persist();
     startTimer();
@@ -158,6 +159,7 @@
       blitz: { score: 0, combo: 0, solved: 0, bestCombo: 0 }
     };
     buildBoard();
+    focusNextEmpty(-1);
     syncAll();
     startTimer();
   }
@@ -376,6 +378,22 @@
         return;
       }
     }
+    // 本行已无空格：保持当前选中格，方便继续替换
+  }
+
+  function applyColor(color) {
+    state.selectedColor = color;
+    const r = state.rows[state.activeRow];
+    if (!r || r.locked) { A.select(); syncLeds(); persist(); return; }
+    let sel = state.selectedCell;
+    if (!sel || sel.row !== state.activeRow || r.pinned[sel.col]) {
+      sel = { row: state.activeRow, col: 0 };
+    }
+    // 色键唯一语义：给高亮格上色（空格填入、已填替换），随后光标自动跳至下一空格
+    paintCell(sel.row, sel.col, color);
+    focusNextEmpty(sel.col);
+    syncBoard();
+    syncLeds();
   }
 
   function handleCellClick(btn) {
@@ -392,14 +410,16 @@
     const isSelected = state.selectedCell && state.selectedCell.row === row && state.selectedCell.col === col;
     if (cur == null) {
       paintCell(row, col, state.selectedColor);
+      focusNextEmpty(col);
+      syncBoard();
     } else if (isSelected) {
-      // 再次点已选中的方块：循环换色，同步当前画笔，保留单手快捷操作
+      // 再次点已选中的方块：循环换色，保持选中以便继续挑色
       const next = (cur + 1) % E.COLOR_COUNT;
       state.selectedColor = next;
       paintCell(row, col, next);
       syncLeds();
     } else {
-      // 首次点已填方块：仅选中，随后可点下方色键直接替换该格颜色
+      // 首次点已填方块：仅选中，随后点色键即替换该格颜色
       state.selectedCell = { row, col };
       A.select();
       syncBoard();
@@ -447,9 +467,9 @@
 
     if (fb.green === 4) { onWin(); return; }
     state.attemptsLeft--;
-    state.selectedCell = null;
     if (state.attemptsLeft <= 0) { onLose('验证次数已用尽'); return; }
     state.activeRow++;
+    focusNextEmpty(-1);
     if (state.deduceShown) state.deduceCount = E.countSolutions(judgedRows(), state.mode);
     syncAll();
     persist();
@@ -533,8 +553,11 @@
     for (let c = 0; c < 4; c++) {
       if (!r.pinned[c] && r.colors[c] != null) { r.colors[c] = null; changed = true; }
     }
-    if (changed) { A.clear(); syncBoard(); syncHud(); persist(); }
-    else toast('当前行已是空的');
+    if (changed) {
+      A.clear();
+      focusNextEmpty(-1);
+      syncBoard(); syncHud(); persist();
+    } else toast('当前行已是空的');
   }
 
   function useXray() {
@@ -819,22 +842,7 @@
     $('#ledStrip').addEventListener('click', e => {
       const led = e.target.closest('.led');
       if (!led || state.status !== 'playing') return;
-      const color = Number(led.dataset.color);
-      state.selectedColor = color;
-      const sel = state.selectedCell;
-      const row = sel && state.rows[sel.row];
-      const editable = row && !row.locked && sel.row === state.activeRow && !row.pinned[sel.col]
-        && row.colors[sel.col] != null;
-      if (editable) {
-        // 选中已填格时点色键替换颜色，随后光标自动跳到本行下一个空格
-        paintCell(sel.row, sel.col, color);
-        focusNextEmpty(sel.col);
-        syncBoard();
-      } else {
-        A.select();
-        persist();
-      }
-      syncLeds();
+      applyColor(Number(led.dataset.color));
     });
 
     $('#knobBtn').addEventListener('click', submitRow);
@@ -928,14 +936,7 @@
         return;
       }
       if (/^[1-6]$/.test(e.key)) {
-        state.selectedColor = Number(e.key) - 1;
-        A.select();
-        if (state.selectedCell && state.selectedCell.row === state.activeRow) {
-          paintCell(state.selectedCell.row, state.selectedCell.col, state.selectedColor);
-          focusNextEmpty(state.selectedCell.col);
-          syncBoard();
-        }
-        syncLeds();
+        applyColor(Number(e.key) - 1);
         return;
       }
       if (e.key === 'Escape' && document.body.classList.contains('is-fullscreen-ui') && !document.fullscreenElement) {
