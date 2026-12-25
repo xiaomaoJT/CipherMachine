@@ -12,10 +12,7 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
   const pad = (n, len) => String(Math.max(0, Math.floor(n))).padStart(len || 2, '0');
-  const fmtTime = (s) => {
-    const t = Math.max(0, Math.floor(s));
-    return `${pad(Math.floor(t / 60))}:${pad(t % 60)}`;
-  };
+  const fmtTime = (s) => `${pad(Math.floor(Math.max(0, s) / 60))}:${pad(Math.max(0, s) % 60)}`;
   const SEG_MAP = {
     0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc',
     5: 'afgcd', 6: 'afgecd', 7: 'abc', 8: 'abcdefg', 9: 'abfgcd'
@@ -39,6 +36,7 @@
   let timerHandle = null;
   let toastHandle = null;
   let blinkWarn = false;
+  let resetArmed = false;
 
   function loadSave() {
     try {
@@ -72,7 +70,6 @@
     } catch (e) { /* 隐私模式下忽略 */ }
   }
 
-  /* ---------- 初始化七段数码管 ---------- */
   function initSegments() {
     $$('.digit').forEach(d => {
       d.innerHTML = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
@@ -96,7 +93,6 @@
     });
   }
 
-  /* ---------- 关卡构建 ---------- */
   function emptyRow(locked, isClue) {
     return {
       colors: [null, null, null, null],
@@ -112,7 +108,7 @@
     const puzzle = E.createPuzzle(mode, stage, options.salt || 0);
     const config = puzzle.config;
     const rows = [];
-    for (let i = 0; i < config.clues; i++) {
+    for (let i = 0; i < puzzle.clues.length; i++) {
       const row = emptyRow(true, true);
       row.colors = puzzle.clues[i].colors.slice();
       row.feedback = puzzle.clues[i].feedback;
@@ -142,7 +138,6 @@
 
   function restorePuzzle(a) {
     const puzzle = E.createPuzzle(a.mode, a.stage, 0);
-    // 校验存档中的密码与线索自洽，防止版本升级后不一致
     const valid = a.secret && a.secret.length === 4 &&
       a.clues && a.clues.every(c => {
         const f = E.judge(c.colors, a.secret, a.mode);
@@ -225,27 +220,19 @@
         }
       });
       if (row.feedback) {
-        const dots = row.feedback.dots;
         if (state.mode === 'basic') {
-          const order = ['green', 'white', 'black'];
           const flat = [];
-          order.forEach(k => { for (let i = 0; i < row.feedback[k]; i++) flat.push(k); });
+          ['green', 'white', 'black'].forEach(k => { for (let i = 0; i < row.feedback[k]; i++) flat.push(k); });
           for (let i = 0; i < 4; i++) {
             const el = board.querySelector(`[data-bar="${r}-${i}"]`);
             el.className = 'bar-pip';
-            if (flat[i]) {
-              el.classList.add('is-judged', flat[i]);
-              el.style.setProperty('--d', i);
-            }
+            if (flat[i]) { el.classList.add('is-judged', flat[i]); el.style.setProperty('--d', i); }
           }
         } else {
           for (let i = 0; i < 4; i++) {
             const el = board.querySelector(`[data-dot="${r}-${i}"]`);
             el.className = 'dot';
-            if (dots[i]) {
-              el.classList.add('is-judged', dots[i]);
-              el.style.setProperty('--d', i);
-            }
+            if (row.feedback.dots[i]) { el.classList.add('is-judged', row.feedback.dots[i]); el.style.setProperty('--d', i); }
           }
         }
       }
@@ -256,39 +243,42 @@
     const strip = $('#ledStrip');
     if (!strip.children.length) {
       strip.innerHTML = E.COLORS.map((c, i) => `
-        <button class="led" data-color="${i}" data-key="${i + 1}" style="--led:${c.hex}" title="${c.name}（按 ${i + 1}）" aria-label="选择${c.name}"></button>
+        <button class="led" data-color="${i}" data-key="${i + 1}" style="--led:${c.hex};--led-l:${c.light};--led-d:${c.dark}"
+          title="${c.name}（按 ${i + 1}）" aria-label="选择${c.name}"></button>
       `).join('');
     }
     strip.querySelectorAll('.led').forEach(el => {
       el.classList.toggle('is-active', Number(el.dataset.color) === state.selectedColor);
     });
+    $('#brushLabel').textContent = `当前色：${E.COLORS[state.selectedColor].name}`;
   }
 
   function syncAll() {
-    syncBoard();
-    syncLeds();
-    syncHud();
-    syncChrome();
+    syncBoard(); syncLeds(); syncHud(); syncChrome();
   }
 
   function syncHud() {
     const s = state;
     const isBlitz = s.mode === 'blitz';
-    const timer = isBlitz ? s.secondsLeft : s.secondsLeft;
-    const urgent = timer <= 30 && s.status === 'playing';
-    const timeText = isBlitz ? fmtTime(timer) : fmtTime(timer);
+    const urgent = s.secondsLeft <= 30 && s.status === 'playing';
+    const timeText = fmtTime(s.secondsLeft);
 
     setSegment(s.attemptsLeft);
     $('#segDisplay').classList.toggle('is-urgent', urgent);
     $('#consoleTimer').textContent = timeText;
     $('#consoleSub').textContent = isBlitz ? `本关剩余 ${s.attemptsLeft} 次` : `剩余验证 ${s.attemptsLeft} 次`;
     $('#hudTimer').textContent = timeText;
+    $('#hudTimerFull').textContent = timeText;
     $('#hudTimer').classList.toggle('is-urgent', urgent);
+    $('#hudTimerFull').classList.toggle('is-urgent', urgent);
     $('#hudAttempts').textContent = isBlitz ? `${s.blitz.combo} 连破` : String(s.attemptsLeft);
-    $('#hudScoreLabel').textContent = isBlitz ? '本局积分' : '累计积分';
-    $('#hudScore').textContent = isBlitz ? String(s.blitz.score) : String(save.totalScore);
+    $('#hudScore').textContent = isBlitz ? `${s.blitz.score} 分` : `${save.totalScore} 分`;
+    $('#hudScoreFull').textContent = isBlitz ? String(s.blitz.score) : String(save.totalScore);
     $('#hudCandidates').textContent = s.deduceShown ? s.deduceCount : '—';
-    $('#knobBtn').disabled = s.status !== 'playing' || !s.rows[s.activeRow] || s.rows[s.activeRow].colors.some(v => v == null);
+
+    const activeRow = s.rows[s.activeRow];
+    const ready = s.status === 'playing' && activeRow && activeRow.colors.every(v => v != null);
+    $('#knobBtn').classList.toggle('is-ready', !!ready);
 
     const combo = $('#comboLine');
     combo.hidden = !(isBlitz && s.blitz.combo > 1);
@@ -304,6 +294,8 @@
     $('#recStreak').textContent = save.streak;
     $('#recBestStreak').textContent = save.bestStreak;
     $('#recBlitz').textContent = save.blitzBest;
+    $('#soundState').textContent = save.sound ? '开启' : '静音';
+    A.setEnabled(save.sound);
   }
 
   function syncChrome() {
@@ -313,12 +305,22 @@
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
     });
-    $('#stageNum').textContent = s.mode === 'blitz' ? '∞' : pad(s.stage, 3);
-    $('#stageTotal').textContent = s.mode === 'blitz' ? '限时挑战' : `/ ${s.config.total}`;
+    const stageStr = s.mode === 'blitz' ? '∞' : pad(s.stage, 3);
+    const totalStr = s.mode === 'blitz' ? '限时挑战' : `/ ${s.config.total}`;
+    $('#stageNum').textContent = stageStr;
+    $('#stageNum2').textContent = stageStr;
+    $('#stageTotal').textContent = totalStr;
+    $('#stageTotal2').textContent = totalStr;
     $('#stageTierChip').textContent = s.config.tierLabel;
+    $('#stageTierChip2').textContent = s.config.tierLabel;
     $('#deviceHeadStatus').textContent = `${s.mode === 'basic' ? 'LINE' : 'DOT'} · ${s.mode === 'blitz' ? 'BLITZ' : pad(s.stage, 3)}`;
-    $('#prevStage').disabled = s.mode === 'blitz' || s.stage <= 1;
-    $('#nextStage').disabled = s.mode === 'blitz' || s.stage >= s.config.total;
+
+    const prevDisabled = s.mode === 'blitz' || s.stage <= 1;
+    const nextDisabled = s.mode === 'blitz' || s.stage >= s.config.total;
+    $('#prevStage').disabled = prevDisabled;
+    $('#nextStage').disabled = nextDisabled;
+    $('#prevStageBtn').disabled = prevDisabled;
+    $('#nextStageBtn').disabled = nextDisabled;
     $('#jumpStage').disabled = s.mode === 'blitz';
 
     const cleared = save.cleared[s.mode] || [];
@@ -337,13 +339,7 @@
       }
       const tier = E.getTier(s.stage);
       rail.querySelectorAll('.tier-btn').forEach(b => b.classList.toggle('is-active', Number(b.dataset.tier) === tier.level));
-      let note = $('#tierSection .tier-note');
-      if (!note) {
-        note = document.createElement('div');
-        note.className = 'tier-note';
-        rail.parentNode.appendChild(note);
-      }
-      note.innerHTML = `<b>L${tier.level} ${tier.name}</b> · 限时 ${tier.minutes} 分钟 · 预置 ${tier.clues} 行线索 · ${tier.attempts} 次验证<br>${tier.desc}`;
+      $('#tierNote').innerHTML = `<b>L${tier.level} ${tier.name}</b> · 限时 ${tier.minutes} 分钟 · 预置 ${tier.clues} 行线索 · ${tier.attempts} 次验证<br>${tier.desc}`;
     }
 
     $('#legendBody').innerHTML = s.mode === 'basic'
@@ -353,10 +349,6 @@
       : `<div class="legend-row"><span class="legend-dot green"></span><span><b>绿点</b> 颜色 ✓ 位置 ✓ 的数量</span></div>
          <div class="legend-row"><span class="legend-dot white"></span><span><b>白点</b> 颜色 ✓ 位置 ✗ 的数量</span></div>
          <div class="legend-row"><span class="legend-dot black"></span><span><b>黑点</b> 颜色 ✗ 的数量</span></div>`;
-
-    $('#paletteHint').textContent = s.mode === 'basic' ? '划线模式 · 逐格判定' : '圆点模式 · 计数判定';
-    $('#soundBtn').classList.toggle('is-off', !save.sound);
-    A.setEnabled(save.sound);
   }
 
   /* ---------- 交互核心 ---------- */
@@ -365,7 +357,7 @@
     if (!r || r.locked || row !== state.activeRow || r.pinned[col]) return false;
     r.colors[col] = color;
     state.selectedCell = { row, col };
-    A.place(color);
+    A.place(color == null ? 0 : color);
     syncBoard();
     syncHud();
     persist();
@@ -382,7 +374,27 @@
     }
     const r = state.rows[row];
     if (r.locked || r.pinned[col]) return;
-    paintCell(row, col, state.selectedColor);
+    const cur = r.colors[col];
+    if (cur == null) {
+      paintCell(row, col, state.selectedColor);
+    } else {
+      // 点已填色块循环换色，同步当前画笔，单手即可完成全部填色
+      const next = (cur + 1) % E.COLOR_COUNT;
+      state.selectedColor = next;
+      paintCell(row, col, next);
+      syncLeds();
+    }
+  }
+
+  function clearSingleCell(btn) {
+    if (state.status !== 'playing') return;
+    const row = Number(btn.dataset.row);
+    const col = Number(btn.dataset.col);
+    if (row !== state.activeRow || state.rows[row].pinned[col]) return;
+    if (state.rows[row].colors[col] != null) {
+      paintCell(row, col, null);
+      A.clear();
+    }
   }
 
   function shakeBoard() {
@@ -398,7 +410,7 @@
     if (!row || row.colors.some(v => v == null)) {
       shakeBoard();
       A.error();
-      toast('请先填满 4 个色块再提交验证');
+      toast('请先填满 4 个色块，再旋转橙色旋钮提交');
       return;
     }
     A.knob();
@@ -412,16 +424,10 @@
     A.reveal(fb.green, fb.white);
     syncBoard();
 
-    if (fb.green === 4) {
-      onWin();
-      return;
-    }
+    if (fb.green === 4) { onWin(); return; }
     state.attemptsLeft--;
     state.selectedCell = null;
-    if (state.attemptsLeft <= 0) {
-      onLose('验证次数已用尽');
-      return;
-    }
+    if (state.attemptsLeft <= 0) { onLose('验证次数已用尽'); return; }
     state.activeRow++;
     if (state.deduceShown) state.deduceCount = E.countSolutions(judgedRows(), state.mode);
     syncAll();
@@ -445,7 +451,6 @@
       save.totalScore += points;
       const cleared = save.cleared[state.mode];
       if (!cleared.includes(state.stage)) cleared.push(state.stage);
-      save.streak = Math.max(0, save.streak);
       state.status = 'win';
       $('#board').classList.add('is-won');
       A.win();
@@ -469,9 +474,7 @@
       setTimeout(() => {
         if (state && state.mode === 'blitz' && state.status === 'playing') {
           startPuzzle('blitz', state.blitz.solved + 1, {
-            salt: Date.now(),
-            blitzState: state.blitz,
-            secondsLeft: state.secondsLeft
+            salt: Date.now(), blitzState: state.blitz, secondsLeft: state.secondsLeft
           });
         }
       }, 620);
@@ -490,9 +493,7 @@
       setTimeout(() => {
         if (state && state.mode === 'blitz' && state.status === 'lose') {
           startPuzzle('blitz', state.blitz.solved + 1, {
-            salt: Date.now(),
-            blitzState: state.blitz,
-            secondsLeft: state.secondsLeft
+            salt: Date.now(), blitzState: state.blitz, secondsLeft: state.secondsLeft
           });
         }
       }, 900);
@@ -519,10 +520,7 @@
     if (state.status !== 'playing' || state.tools.xray <= 0) return;
     const r = state.rows[state.activeRow];
     const candidates = [];
-    for (let c = 0; c < 4; c++) {
-      if (r.pinned[c]) continue;
-      candidates.push(c);
-    }
+    for (let c = 0; c < 4; c++) if (!r.pinned[c]) candidates.push(c);
     if (!candidates.length) return;
     const col = candidates[Math.floor(Math.random() * candidates.length)];
     r.colors[col] = state.secret[col];
@@ -586,8 +584,9 @@
   function pauseTimer() { if (state) state.paused = true; }
   function resumeTimer() { if (state) state.paused = false; }
 
-  /* ---------- 弹窗 ---------- */
+  /* ---------- 弹窗与控制台 ---------- */
   function openModal(eyebrow, title, bodyHtml, actionsHtml) {
+    closeSettings();
     $('#modalEyebrow').textContent = eyebrow;
     $('#modalTitle').textContent = title;
     $('#modalBody').innerHTML = bodyHtml;
@@ -598,6 +597,24 @@
   function closeModal() {
     $('#modal').hidden = true;
     resumeTimer();
+  }
+
+  function openSettings(tab) {
+    $('#settingsPanel').hidden = false;
+    setSettingsTab(tab || 'stage');
+    pauseTimer();
+    syncChrome();
+    syncHud();
+  }
+  function closeSettings() {
+    $('#settingsPanel').hidden = true;
+    resetArmed = false;
+    $('#resetSaveBtn').textContent = '清空全部进度';
+    resumeTimer();
+  }
+  function setSettingsTab(tab) {
+    $$('#settingsTabs button').forEach(b => b.classList.toggle('is-active', b.dataset.tab === tab));
+    $$('.settings-pane').forEach(p => { p.hidden = p.dataset.pane !== tab; });
   }
 
   function codeHtml(code) {
@@ -642,44 +659,6 @@
       '<button class="btn-primary" data-act="blitz-again">再来一局</button><button class="btn-secondary" data-act="back-basic">返回闯关</button>');
   }
 
-  function showRulesModal() {
-    const body = `
-      <div class="rules-block">
-        <h3>任务目标</h3>
-        <p>在 7 行矩阵中推理出 4 位隐藏密码，每位取自 6 种颜色（可重复，初级关卡为保证逻辑严谨不重复用色）。带 <strong>CLUE</strong> 标记的预置线索行已锁定，可直接用于推理。</p>
-      </div>
-      <div class="rules-block">
-        <h3>划线提示（初级 · 100 关）</h3>
-        <ul><li>绿线：颜色与位置均正确</li><li>白线：颜色存在，但位置不对</li><li>黑线：此颜色不在密码中</li></ul>
-      </div>
-      <div class="rules-block">
-        <h3>圆点提示（高级 · 500 关 / L1–L6）</h3>
-        <ul><li>只给出绿/白/黑点数量，不提示具体位置</li><li>重复颜色遵循严格频次抵消：先计绿点并消耗，再计白点</li><li>等级越高，线索越抽象、验证次数越少，限时 3–20 分钟</li></ul>
-      </div>
-      <div class="rules-block">
-        <h3>极速挑战 &amp; 道具</h3>
-        <ul><li>120 秒限时连续破译，每破一组 +8 秒，连破有额外积分</li><li>「透视」直接锁定一位正确色块；「推演」显示当前仍成立的候选密码数</li><li>键盘：1–6 选色 · 方向键移动 · Enter 提交 · Backspace 清空本行</li></ul>
-      </div>`;
-    openModal('MANUAL', '玩法说明', body, '<button class="btn-primary" data-act="close">开始破译</button>');
-  }
-
-  function showStatsModal() {
-    const body = `
-      <div class="result-grid">
-        <div class="result-cell"><span>累计破译</span><b>${save.solved}</b></div>
-        <div class="result-cell"><span>累计积分</span><b>${save.totalScore}</b></div>
-        <div class="result-cell"><span>当前连胜</span><b>${save.streak}</b></div>
-        <div class="result-cell"><span>最高连胜</span><b>${save.bestStreak}</b></div>
-        <div class="result-cell"><span>初级通关</span><b>${save.cleared.basic.length} / 100</b></div>
-        <div class="result-cell"><span>高级通关</span><b>${save.cleared.advanced.length} / 500</b></div>
-        <div class="result-cell"><span>极速最高分</span><b>${save.blitzBest}</b></div>
-        <div class="result-cell"><span>音效状态</span><b>${save.sound ? '开启' : '静音'}</b></div>
-      </div>
-      <p style="font-size:11px;opacity:.7">进度自动保存在本机浏览器中。</p>`;
-    openModal('PLAYER ARCHIVE', '档案与成就', body,
-      '<button class="btn-secondary" data-act="reset">清空存档</button><button class="btn-primary" data-act="close">返回</button>');
-  }
-
   function showJumpModal() {
     const max = state.config.total;
     const body = `
@@ -698,6 +677,14 @@
     toastHandle = setTimeout(() => el.classList.remove('is-show'), 2500);
   }
 
+  function goStage(stage) {
+    if (state.mode === 'blitz') return;
+    const clamped = Math.min(state.config.total, Math.max(1, stage));
+    if (clamped === state.stage && state.status === 'playing') return;
+    A.select();
+    startPuzzle(state.mode, clamped);
+  }
+
   /* ---------- 事件绑定 ---------- */
   function bindEvents() {
     $$('.mode-tab').forEach(btn => btn.addEventListener('click', () => {
@@ -710,6 +697,10 @@
     $('#board').addEventListener('click', e => {
       const btn = e.target.closest('.cell');
       if (btn) handleCellClick(btn);
+    });
+    $('#board').addEventListener('contextmenu', e => {
+      const btn = e.target.closest('.cell');
+      if (btn) { e.preventDefault(); clearSingleCell(btn); }
     });
     $('#ledStrip').addEventListener('click', e => {
       const led = e.target.closest('.led');
@@ -729,8 +720,9 @@
       startPuzzle(state.mode, state.stage, { salt: Date.now() });
       toast('本关已重置');
     });
-    $('#prevStage').addEventListener('click', () => goStage(state.stage - 1));
-    $('#nextStage').addEventListener('click', () => goStage(state.stage + 1));
+    [$('#prevStage'), $('#prevStageBtn')].forEach(btn => btn.addEventListener('click', () => goStage(state.stage - 1)));
+    [$('#nextStage'), $('#nextStageBtn')].forEach(btn => btn.addEventListener('click', () => goStage(state.stage + 1)));
+    $('#stageChip').addEventListener('click', () => openSettings('stage'));
     $('#jumpStage').addEventListener('click', showJumpModal);
     $('#tierRail').addEventListener('click', e => {
       const btn = e.target.closest('.tier-btn');
@@ -740,15 +732,34 @@
       toast(`已切换至 L${t.level} · ${t.name}（${t.minutes} 分钟）`);
     });
 
-    $('#soundBtn').addEventListener('click', () => {
+    // 控制台（设置 / 关卡 / 玩法 / 档案）
+    $('#settingsBtn').addEventListener('click', () => openSettings('stage'));
+    $('#settingsClose').addEventListener('click', closeSettings);
+    $('#settingsPanel').addEventListener('click', e => { if (e.target.id === 'settingsPanel') closeSettings(); });
+    $('#settingsTabs').addEventListener('click', e => {
+      const btn = e.target.closest('[data-tab]');
+      if (btn) { A.select(); setSettingsTab(btn.dataset.tab); }
+    });
+    $('#soundToggle').addEventListener('click', () => {
       save.sound = !save.sound;
       A.setEnabled(save.sound);
       if (save.sound) A.select();
-      syncChrome();
+      syncHud();
       persist();
     });
-    $('#rulesBtn').addEventListener('click', showRulesModal);
-    $('#statsBtn').addEventListener('click', showStatsModal);
+    $('#resetSaveBtn').addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        $('#resetSaveBtn').textContent = '再点一次确认清空';
+        return;
+      }
+      save = defaultSave();
+      persist();
+      closeSettings();
+      startPuzzle('basic', 1);
+      toast('存档已清空');
+    });
+
     $('#modalClose').addEventListener('click', closeModal);
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
     $('#modalActions').addEventListener('click', e => {
@@ -767,18 +778,14 @@
         goStage(val);
         return;
       }
-      if (act === 'reset') {
-        save = defaultSave();
-        persist();
-        closeModal();
-        startPuzzle('basic', 1);
-        toast('存档已清空');
-      }
     });
 
     document.addEventListener('keydown', e => {
-      if (!$('#modal').hidden) {
-        if (e.key === 'Escape') closeModal();
+      const overlayOpen = !$('#modal').hidden || !$('#settingsPanel').hidden;
+      if (overlayOpen) {
+        if (e.key === 'Escape') {
+          if (!$('#modal').hidden) closeModal(); else closeSettings();
+        }
         if (e.key === 'Enter' && $('#jumpInput')) {
           const btn = $('#modalActions').querySelector('[data-act="jump-confirm"]');
           if (btn) btn.click();
@@ -788,9 +795,8 @@
       if (/^[1-6]$/.test(e.key)) {
         state.selectedColor = Number(e.key) - 1;
         A.select();
-        if (state.selectedCell) {
-          const { row, col } = state.selectedCell;
-          if (row === state.activeRow) paintCell(row, col, state.selectedColor);
+        if (state.selectedCell && state.selectedCell.row === state.activeRow) {
+          paintCell(state.selectedCell.row, state.selectedCell.col, state.selectedColor);
         }
         syncLeds();
         return;
@@ -802,6 +808,7 @@
           const { row, col } = state.selectedCell;
           if (!state.rows[row].pinned[col]) paintCell(row, col, null);
         } else clearRow();
+        A.clear();
         return;
       }
       if (e.key.startsWith('Arrow')) {
@@ -815,14 +822,6 @@
         syncBoard();
       }
     });
-  }
-
-  function goStage(stage) {
-    if (state.mode === 'blitz') return;
-    const clamped = Math.min(state.config.total, Math.max(1, stage));
-    if (clamped === state.stage && state.status === 'playing') return;
-    A.select();
-    startPuzzle(state.mode, clamped);
   }
 
   /* ---------- 启动 ---------- */
