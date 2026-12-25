@@ -69,9 +69,10 @@
               <div class="device-wordmark"><span class="wm-bars"><i></i><i></i></span> CIPHER<span class="wm-reg">®</span><span class="wm-by">XiaoMao</span></div>
               <div class="head-controls">
                 <div class="device-head-status" id="deviceHeadStatus">LINE · 001</div>
-                <button class="mode-rocker is-basic" id="modeRocker" role="group" aria-label="切换划线提示与圆点提示" title="拨动切换：划线提示 / 圆点提示">
+                <button class="mode-rocker is-basic" id="modeRocker" role="group" aria-label="切换游戏模式" title="拨动切换：划线提示 / 圆点提示 / 极速挑战">
                   <span class="rocker-opt" data-mode="basic">划线</span>
                   <span class="rocker-opt" data-mode="advanced">圆点</span>
+                  <span class="rocker-opt" data-mode="blitz">极速</span>
                   <span class="rocker-thumb" aria-hidden="true"></span>
                 </button>
                 <button class="fs-exit" id="fsExitBtn" title="退出全屏（Esc）" aria-label="退出全屏">
@@ -197,20 +198,6 @@
       </div>
       <div class="settings-body">
         <section class="settings-pane" data-pane="stage">
-          <div class="mode-cards" id="modeCards">
-            <button class="mode-card is-active" data-mode="basic">
-              <span class="mode-ico ico-line"></span>
-              <span><b>划线提示</b><small>初级 · 100 关</small></span>
-            </button>
-            <button class="mode-card" data-mode="advanced">
-              <span class="mode-ico ico-dot"></span>
-              <span><b>圆点提示</b><small>高级 · 500 关</small></span>
-            </button>
-            <button class="mode-card" data-mode="blitz">
-              <span class="mode-ico ico-bolt"></span>
-              <span><b>极速挑战</b><small>120 秒连破</small></span>
-            </button>
-          </div>
           <div class="panel-card">
             <div class="card-head"><span class="eyebrow">STAGE / 选关</span><span class="chip" id="stageTierChip2">划线入门</span></div>
             <div class="stage-number"><span id="stageNum2">001</span><small id="stageTotal2">/ 100</small></div>

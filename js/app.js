@@ -305,7 +305,7 @@
     rocker.classList.toggle('is-basic', s.mode === 'basic');
     rocker.classList.toggle('is-advanced', s.mode === 'advanced');
     rocker.classList.toggle('is-blitz', s.mode === 'blitz');
-    $$('.mode-card').forEach(card => card.classList.toggle('is-active', card.dataset.mode === s.mode));
+    rocker.querySelectorAll('.rocker-opt').forEach(opt => opt.classList.toggle('is-active', opt.dataset.mode === s.mode));
     const stageStr = s.mode === 'blitz' ? '∞' : pad(s.stage, 3);
     const totalStr = s.mode === 'blitz' ? '限时挑战' : `/ ${s.config.total}`;
     $('#stageNum').textContent = stageStr;
@@ -733,13 +733,11 @@
       A.select();
       startPuzzle(mode, mode === 'blitz' ? 1 : save.stage[mode]);
     };
+    const MODE_ORDER = ['basic', 'advanced', 'blitz'];
     $('#modeRocker').addEventListener('click', e => {
       const opt = e.target.closest('.rocker-opt');
-      switchMode(opt ? opt.dataset.mode : (state.mode === 'basic' ? 'advanced' : 'basic'));
-    });
-    $('#modeCards').addEventListener('click', e => {
-      const card = e.target.closest('.mode-card');
-      if (card) switchMode(card.dataset.mode);
+      if (opt) switchMode(opt.dataset.mode);
+      else switchMode(MODE_ORDER[(MODE_ORDER.indexOf(state.mode) + 1) % MODE_ORDER.length]);
     });
     $('#fullscreenBtn').addEventListener('click', enterFullscreen);
     $('#fsExitBtn').addEventListener('click', exitFullscreen);
