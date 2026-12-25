@@ -300,11 +300,11 @@
 
   function syncChrome() {
     const s = state;
-    $$('.mode-tab').forEach(btn => {
-      const active = btn.dataset.mode === s.mode;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', String(active));
-    });
+    const rocker = $('#modeRocker');
+    rocker.classList.toggle('is-basic', s.mode === 'basic');
+    rocker.classList.toggle('is-advanced', s.mode === 'advanced');
+    rocker.classList.toggle('is-blitz', s.mode === 'blitz');
+    $$('.mode-card').forEach(card => card.classList.toggle('is-active', card.dataset.mode === s.mode));
     const stageStr = s.mode === 'blitz' ? '∞' : pad(s.stage, 3);
     const totalStr = s.mode === 'blitz' ? '限时挑战' : `/ ${s.config.total}`;
     $('#stageNum').textContent = stageStr;
@@ -313,7 +313,7 @@
     $('#stageTotal2').textContent = totalStr;
     $('#stageTierChip').textContent = s.config.tierLabel;
     $('#stageTierChip2').textContent = s.config.tierLabel;
-    $('#deviceHeadStatus').textContent = `${s.mode === 'basic' ? 'LINE' : 'DOT'} · ${s.mode === 'blitz' ? 'BLITZ' : pad(s.stage, 3)}`;
+    $('#deviceHeadStatus').textContent = s.mode === 'blitz' ? 'BLITZ · ∞' : `${s.mode === 'basic' ? 'LINE' : 'DOT'} · ${pad(s.stage, 3)}`;
 
     const prevDisabled = s.mode === 'blitz' || s.stage <= 1;
     const nextDisabled = s.mode === 'blitz' || s.stage >= s.config.total;
@@ -685,14 +685,62 @@
     startPuzzle(state.mode, clamped);
   }
 
+  /* ---------- 沉浸全屏：只呈现完整机器 ---------- */
+  function applyFullscreenScale() {
+    if (!document.body.classList.contains('is-fullscreen-ui')) return;
+    const device = $('#device');
+    const w = device.offsetWidth;
+    const h = device.offsetHeight;
+    if (!w || !h) return;
+    const availW = Math.max(240, window.innerWidth - 24);
+    const availH = Math.max(320, window.innerHeight - 36);
+    const scale = Math.min(availW / w, availH / h, 1.35);
+    device.style.setProperty('--fs-scale', String(scale));
+  }
+  async function enterFullscreen() {
+    A.select();
+    document.body.classList.add('is-fullscreen-ui');
+    applyFullscreenScale();
+    try {
+      if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    } catch (err) {
+      // 浏览器拒绝原生全屏时，沉浸 UI 依然生效
+    }
+  }
+  function exitFullscreen() {
+    document.body.classList.remove('is-fullscreen-ui');
+    $('#device').style.removeProperty('--fs-scale');
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
   /* ---------- 事件绑定 ---------- */
   function bindEvents() {
-    $$('.mode-tab').forEach(btn => btn.addEventListener('click', () => {
-      const mode = btn.dataset.mode;
+    const switchMode = mode => {
       if (mode === state.mode) return;
       A.select();
       startPuzzle(mode, mode === 'blitz' ? 1 : save.stage[mode]);
-    }));
+    };
+    $('#modeRocker').addEventListener('click', e => {
+      const opt = e.target.closest('.rocker-opt');
+      switchMode(opt ? opt.dataset.mode : (state.mode === 'basic' ? 'advanced' : 'basic'));
+    });
+    $('#modeCards').addEventListener('click', e => {
+      const card = e.target.closest('.mode-card');
+      if (card) switchMode(card.dataset.mode);
+    });
+    $('#fullscreenBtn').addEventListener('click', enterFullscreen);
+    $('#fsExitBtn').addEventListener('click', exitFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        if (document.body.classList.contains('is-fullscreen-ui')) exitFullscreen();
+      } else {
+        applyFullscreenScale();
+      }
+    });
+    window.addEventListener('resize', applyFullscreenScale);
+    window.addEventListener('orientationchange', () => setTimeout(applyFullscreenScale, 120));
 
     $('#board').addEventListener('click', e => {
       const btn = e.target.closest('.cell');
@@ -799,6 +847,10 @@
           paintCell(state.selectedCell.row, state.selectedCell.col, state.selectedColor);
         }
         syncLeds();
+        return;
+      }
+      if (e.key === 'Escape' && document.body.classList.contains('is-fullscreen-ui') && !document.fullscreenElement) {
+        exitFullscreen();
         return;
       }
       if (e.key === 'Enter') { e.preventDefault(); submitRow(); return; }

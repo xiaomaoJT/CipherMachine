@@ -20,7 +20,7 @@
   </div>
 
   <div class="app">
-    <!-- 顶栏：只保留模式切换与设置入口 -->
+    <!-- 顶栏：极简品牌与控制台入口 -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -30,19 +30,10 @@
         </div>
       </div>
 
-      <nav class="mode-switch" role="tablist" aria-label="游戏模式">
-        <button class="mode-tab is-active" data-mode="basic" role="tab" aria-selected="true">
-          <span class="tab-ico ico-line"></span><span>划线提示</span><small>初级 100关</small>
-        </button>
-        <button class="mode-tab" data-mode="advanced" role="tab" aria-selected="false">
-          <span class="tab-ico ico-dot"></span><span>圆点提示</span><small>高级 500关</small>
-        </button>
-        <button class="mode-tab" data-mode="blitz" role="tab" aria-selected="false">
-          <span class="tab-ico ico-bolt"></span><span>极速挑战</span><small>120秒连破</small>
-        </button>
-      </nav>
-
       <div class="top-actions">
+        <button class="icon-btn" id="fullscreenBtn" title="沉浸全屏（仅显示机器）" aria-label="进入全屏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-3v3a2 2 0 0 1-2 2h-3"/></svg>
+        </button>
         <button class="icon-btn" id="settingsBtn" title="设置 / 关卡 / 玩法 / 档案" aria-label="打开控制台">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           <span class="settings-dot" id="settingsDot" hidden></span>
@@ -72,8 +63,18 @@
           <div class="shell">
             <div class="shell-rim"></div>
             <div class="device-head">
-              <div class="device-wordmark"><span class="wm-bars"><i></i><i></i></span> CIPHER<span class="wm-reg">®</span></div>
-              <div class="device-head-status" id="deviceHeadStatus">LINE · 001</div>
+              <div class="device-wordmark"><span class="wm-bars"><i></i><i></i></span> CIPHER<span class="wm-reg">®</span><span class="wm-by">XiaoMao</span></div>
+              <div class="head-controls">
+                <div class="device-head-status" id="deviceHeadStatus">LINE · 001</div>
+                <button class="mode-rocker is-basic" id="modeRocker" role="group" aria-label="切换划线提示与圆点提示" title="拨动切换：划线提示 / 圆点提示">
+                  <span class="rocker-opt" data-mode="basic">划线</span>
+                  <span class="rocker-opt" data-mode="advanced">圆点</span>
+                  <span class="rocker-thumb" aria-hidden="true"></span>
+                </button>
+                <button class="fs-exit" id="fsExitBtn" title="退出全屏（Esc）" aria-label="退出全屏">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m12-4v4a2 2 0 0 1-2 2h-4"/></svg>
+                </button>
+              </div>
             </div>
 
             <div class="face-plate">
@@ -146,6 +147,20 @@
       </div>
       <div class="settings-body">
         <section class="settings-pane" data-pane="stage">
+          <div class="mode-cards" id="modeCards">
+            <button class="mode-card is-active" data-mode="basic">
+              <span class="mode-ico ico-line"></span>
+              <span><b>划线提示</b><small>初级 · 100 关</small></span>
+            </button>
+            <button class="mode-card" data-mode="advanced">
+              <span class="mode-ico ico-dot"></span>
+              <span><b>圆点提示</b><small>高级 · 500 关</small></span>
+            </button>
+            <button class="mode-card" data-mode="blitz">
+              <span class="mode-ico ico-bolt"></span>
+              <span><b>极速挑战</b><small>120 秒连破</small></span>
+            </button>
+          </div>
           <div class="panel-card">
             <div class="card-head"><span class="eyebrow">STAGE / 选关</span><span class="chip" id="stageTierChip2">划线入门</span></div>
             <div class="stage-number"><span id="stageNum2">001</span><small id="stageTotal2">/ 100</small></div>
@@ -209,6 +224,22 @@
         </section>
 
         <section class="settings-pane" data-pane="system" hidden>
+          <div class="panel-card">
+            <div class="card-head"><span class="eyebrow">ABOUT / 关于与社区</span></div>
+            <p class="about-note">CipherMachine · 超级密码机，由 <b>XiaoMao</b> 设计与维护。欢迎 Star、提交 Issue，或到频道交流解题与更新。</p>
+            <div class="link-list">
+              <a class="link-row" href="https://github.com/xiaomaoJT/CipherMachine" target="_blank" rel="noopener noreferrer">
+                <span class="link-ico">GH</span>
+                <span class="link-text"><b>GitHub 仓库</b><small>github.com/xiaomaoJT/CipherMachine</small></span>
+                <span class="link-arrow">↗</span>
+              </a>
+              <a class="link-row" href="https://t.me/ListenToMao" target="_blank" rel="noopener noreferrer">
+                <span class="link-ico tg">TG</span>
+                <span class="link-text"><b>Telegram 频道</b><small>t.me/ListenToMao</small></span>
+                <span class="link-arrow">↗</span>
+              </a>
+            </div>
+          </div>
           <div class="panel-card">
             <div class="card-head"><span class="eyebrow">AUDIO / 音效</span></div>
             <button class="setting-row" id="soundToggle"><span>机械按键与提示音效</span><b id="soundState">开启</b></button>
