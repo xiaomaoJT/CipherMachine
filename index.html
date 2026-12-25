@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b201a" />
+  <title>CipherMachine · 超级密码机</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-glow"></div>
+    <span class="formula f1">E = Δr·Δp</span>
+    <span class="formula f2">η = A / W</span>
+    <span class="formula f3">F = kq₁q₂ / r²</span>
+    <span class="formula f4">∫√Δt / μ</span>
+    <span class="formula f5">A = ½ k x²</span>
+    <span class="formula f6">Δν / ν</span>
+  </div>
+
+  <div class="app">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div>
+          <div class="brand-title">CIPHER MACHINE</div>
+          <div class="brand-sub">超级密码机 · 逻辑推理终端</div>
+        </div>
+      </div>
+
+      <nav class="mode-switch" role="tablist" aria-label="游戏模式">
+        <button class="mode-tab is-active" data-mode="basic" role="tab" aria-selected="true">
+          <span class="tab-ico ico-line"></span><span>划线提示</span><small>初级 100关</small>
+        </button>
+        <button class="mode-tab" data-mode="advanced" role="tab" aria-selected="false">
+          <span class="tab-ico ico-dot"></span><span>圆点提示</span><small>高级 500关</small>
+        </button>
+        <button class="mode-tab" data-mode="blitz" role="tab" aria-selected="false">
+          <span class="tab-ico ico-bolt"></span><span>极速挑战</span><small>120秒连破</small>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" title="音效开关" aria-label="音效开关">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </button>
+        <button class="icon-btn" id="rulesBtn" title="玩法说明" aria-label="玩法说明">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.7-1.5 1.2-1.5 2.5"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button class="icon-btn" id="statsBtn" title="档案与成就" aria-label="档案与成就">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="9" rx="1"/><rect x="10.5" y="7" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="7" rx="1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <!-- 左侧：关卡与图例 -->
+      <aside class="side-panel side-left">
+        <section class="panel-card stage-card">
+          <div class="card-head">
+            <span class="eyebrow">STAGE / 关卡</span>
+            <span class="chip" id="stageTierChip">划线入门</span>
+          </div>
+          <div class="stage-number"><span id="stageNum">001</span><small id="stageTotal">/ 100</small></div>
+          <div class="stage-controls">
+            <button class="step-btn" id="prevStage" aria-label="上一关">‹</button>
+            <button class="jump-btn" id="jumpStage" title="输入关卡号">选关</button>
+            <button class="step-btn" id="nextStage" aria-label="下一关">›</button>
+          </div>
+          <div class="tier-section" id="tierSection" hidden>
+            <div class="mini-label">难度等级 · 参考限时</div>
+            <div class="tier-rail" id="tierRail"></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>通关进度</span><span id="progressText">0 / 100</span></div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+        </section>
+
+        <section class="panel-card legend-card">
+          <div class="card-head"><span class="eyebrow">DECODER / 提示图例</span></div>
+          <div id="legendBody"></div>
+        </section>
+      </aside>
+
+      <!-- 中央：真机主体 -->
+      <main class="device-column">
+        <div class="device-stage">
+          <div class="device" id="device">
+            <div class="device-pegs" aria-hidden="true"><span class="peg peg-red"></span><span class="peg peg-green"></span></div>
+            <div class="shell">
+              <div class="shell-rim"></div>
+              <div class="device-head">
+                <div class="device-wordmark"><span class="wm-bars"><i></i><i></i></span> CIPHER<span class="wm-reg">®</span></div>
+                <div class="device-head-status" id="deviceHeadStatus">LINE · 001</div>
+              </div>
+
+              <div class="face-plate">
+                <div class="board" id="board" role="grid" aria-label="密码矩阵"></div>
+              </div>
+
+              <div class="control-bar">
+                <div class="led-strip" id="ledStrip" role="group" aria-label="选择颜色"></div>
+                <div class="control-bar-brand">SUPER DECODER <span>·</span> <em id="paletteHint">点击选色</em></div>
+              </div>
+
+              <div class="console">
+                <div class="display-bezel">
+                  <div class="display" id="segDisplay" aria-label="剩余验证次数">
+                    <div class="digit" data-seg="0"></div>
+                    <div class="digit" data-seg="1"></div>
+                    <div class="digit" data-seg="2"></div>
+                  </div>
+                  <div class="display-caption">VERIFY LEFT</div>
+                </div>
+                <div class="console-mid">
+                  <div class="console-timer" id="consoleTimer">04:00</div>
+                  <div class="console-sub" id="consoleSub">剩余验证 4 次</div>
+                </div>
+                <button class="knob-wrap" id="knobBtn" title="提交验证（Enter）" aria-label="提交验证">
+                  <span class="knob"><span class="knob-cap"><span class="knob-notch"></span></span></span>
+                  <span class="knob-label">VERIFY</span>
+                </button>
+              </div>
+
+              <div class="utility-row">
+                <button class="device-pill" id="clearRowBtn" title="清空当前行（Backspace）">清空本行</button>
+                <button class="device-pill" id="xrayBtn" title="透视一个正确色块">透视 <b id="xrayCount">2</b></button>
+                <button class="device-pill" id="deduceBtn" title="推演当前剩余可能解">推演 <b id="deduceCount">2</b></button>
+                <button class="device-pill" id="restartBtn" title="重新开始本关">重开</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="device-hint" id="deviceHint">点击色块填入密码，按「VERIFY」旋钮提交验证</div>
+      </main>
+
+      <!-- 右侧：状态与工具 -->
+      <aside class="side-panel side-right">
+        <section class="panel-card hud-card">
+          <div class="card-head"><span class="eyebrow">TELEMETRY / 实时状态</span><span class="live-dot"></span></div>
+          <div class="hud-grid">
+            <div class="hud-item"><span class="hud-label">倒计时</span><strong class="hud-value" id="hudTimer">04:00</strong></div>
+            <div class="hud-item"><span class="hud-label">剩余验证</span><strong class="hud-value" id="hudAttempts">4</strong></div>
+            <div class="hud-item"><span class="hud-label">候选解</span><strong class="hud-value" id="hudCandidates">—</strong></div>
+            <div class="hud-item"><span class="hud-label" id="hudScoreLabel">累计积分</span><strong class="hud-value" id="hudScore">0</strong></div>
+          </div>
+          <div class="combo-line" id="comboLine" hidden><span>连破 ×<b id="comboVal">1</b></span><span id="comboBonus">+0 奖励</span></div>
+        </section>
+
+        <section class="panel-card guide-card" id="guideCard">
+          <div class="card-head"><span class="eyebrow">TACTICS / 破译手记</span></div>
+          <ul class="guide-list">
+            <li><span class="guide-key">01</span>预置线索行已锁定，直接用它排除颜色</li>
+            <li><span class="guide-key">02</span>绿=颜色位置全对，白=颜色对需换位，黑=排除</li>
+            <li><span class="guide-key">03</span>「推演」实时显示当前仍成立的密码总数</li>
+            <li><span class="guide-key">04</span>键盘 <b>1–6</b> 选色，<b>Enter</b> 提交，<b>⌫</b> 清空</li>
+          </ul>
+        </section>
+
+        <section class="panel-card record-card">
+          <div class="card-head"><span class="eyebrow">ARCHIVE / 档案</span></div>
+          <div class="record-row"><span>已破译关卡</span><b id="recSolved">0</b></div>
+          <div class="record-row"><span>当前连胜</span><b id="recStreak">0</b></div>
+          <div class="record-row"><span>最高连胜</span><b id="recBestStreak">0</b></div>
+          <div class="record-row"><span>极速最高分</span><b id="recBlitz">0</b></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 弹窗 -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+      <div class="modal-eyebrow" id="modalEyebrow">RESULT</div>
+      <h2 id="modalTitle">破译成功</h2>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
