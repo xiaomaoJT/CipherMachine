@@ -697,21 +697,45 @@
   }
 
   /* ---------- 沉浸全屏：只呈现完整机器 ---------- */
+  const PEG_EXTRA = 22; // 顶部红绿天线柱相对 .device 的溢出高度
+  function readSafeArea() {
+    const probe = document.createElement('div');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;'
+      + 'padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right);'
+      + 'padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);';
+    document.body.appendChild(probe);
+    const cs = getComputedStyle(probe);
+    const out = {
+      top: parseFloat(cs.paddingTop) || 0,
+      right: parseFloat(cs.paddingRight) || 0,
+      bottom: parseFloat(cs.paddingBottom) || 0,
+      left: parseFloat(cs.paddingLeft) || 0
+    };
+    probe.remove();
+    return out;
+  }
   function applyFullscreenScale() {
     if (!document.body.classList.contains('is-fullscreen-ui')) return;
     const device = $('#device');
     const w = device.offsetWidth;
     const h = device.offsetHeight;
     if (!w || !h) return;
-    const availW = Math.max(240, window.innerWidth - 24);
-    const availH = Math.max(320, window.innerHeight - 36);
-    const scale = Math.min(availW / w, availH / h, 1.35);
+    const safe = readSafeArea();
+    const availW = Math.max(240, window.innerWidth - safe.left - safe.right);
+    const availH = Math.max(320, window.innerHeight - safe.top - safe.bottom);
+    // 窄屏优先宽度撑满，同时保证含天线柱的高度不超出安全区
+    const scale = Math.min(availW / w, availH / (h + PEG_EXTRA));
     device.style.setProperty('--fs-scale', String(scale));
+    device.style.setProperty('--fs-shift-x', ((safe.left - safe.right) / 2) + 'px');
+    device.style.setProperty('--fs-shift-y', ((safe.top - safe.bottom) / 2 + PEG_EXTRA * scale / 2) + 'px');
   }
   async function enterFullscreen() {
     A.select();
     document.body.classList.add('is-fullscreen-ui');
     applyFullscreenScale();
+    requestAnimationFrame(() => requestAnimationFrame(applyFullscreenScale));
+    setTimeout(applyFullscreenScale, 80);
     try {
       if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
     } catch (err) {
@@ -728,6 +752,8 @@
 
   /* ---------- 事件绑定 ---------- */
   function bindEvents() {
+    // 阻止移动端双击缩放 / 双击选中，保证连续点色块的手感
+    document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
     const switchMode = mode => {
       if (mode === state.mode) return;
       A.select();
@@ -750,6 +776,9 @@
     });
     window.addEventListener('resize', applyFullscreenScale);
     window.addEventListener('orientationchange', () => setTimeout(applyFullscreenScale, 120));
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => applyFullscreenScale()).observe($('#device'));
+    }
 
     $('#board').addEventListener('click', e => {
       const btn = e.target.closest('.cell');
