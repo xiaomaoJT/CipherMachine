@@ -365,6 +365,19 @@
     return true;
   }
 
+  function focusNextEmpty(fromCol = -1) {
+    const r = state.rows[state.activeRow];
+    if (!r || r.locked) return;
+    // 从当前格右侧起循环查找本行第一个可填空格，便于连续选色填色
+    for (let step = 1; step <= 4; step++) {
+      const col = (fromCol + step) % 4;
+      if (r.colors[col] == null && !r.pinned[col]) {
+        state.selectedCell = { row: state.activeRow, col };
+        return;
+      }
+    }
+  }
+
   function handleCellClick(btn) {
     if (state.status !== 'playing') return;
     const row = Number(btn.dataset.row);
@@ -810,10 +823,13 @@
       state.selectedColor = color;
       const sel = state.selectedCell;
       const row = sel && state.rows[sel.row];
-      const editable = row && !row.locked && sel.row === state.activeRow && !row.pinned[sel.col];
+      const editable = row && !row.locked && sel.row === state.activeRow && !row.pinned[sel.col]
+        && row.colors[sel.col] != null;
       if (editable) {
-        // 有选中可编辑方块时，点色键直接替换该格颜色；选中态保留便于连续试色
+        // 选中已填格时点色键替换颜色，随后光标自动跳到本行下一个空格
         paintCell(sel.row, sel.col, color);
+        focusNextEmpty(sel.col);
+        syncBoard();
       } else {
         A.select();
         persist();
@@ -916,6 +932,8 @@
         A.select();
         if (state.selectedCell && state.selectedCell.row === state.activeRow) {
           paintCell(state.selectedCell.row, state.selectedCell.col, state.selectedColor);
+          focusNextEmpty(state.selectedCell.col);
+          syncBoard();
         }
         syncLeds();
         return;
