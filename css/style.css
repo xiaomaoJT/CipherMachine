@@ -141,14 +141,17 @@ button:disabled { cursor: not-allowed; }
 }
 .shell-rim { position: absolute; inset: 5px; border-radius: 26px 26px 38px 38px; border: 1px solid rgba(255,255,255,.18); pointer-events: none; }
 .device-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 11px; }
-.device-wordmark { display: flex; align-items: center; gap: 7px; color: #1d2d14; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
-.wm-stack { display: flex; flex-direction: column; line-height: 1.05; }
-.wm-stack b { font-size: 13px; font-weight: 900; letter-spacing: 2.4px; }
-.wm-stack small { margin-top: 3px; font-size: 9px; font-weight: 800; letter-spacing: 1.8px; color: #2f461c; }
-.wm-reg { font-size: 7px; vertical-align: super; margin-left: -2px; }
-.wm-bars { display: flex; gap: 2px; margin-right: 2px; }
-.wm-bars i { width: 4px; height: 14px; border-radius: 1px; background: #1d2d14; }
-.wm-bars i:last-child { height: 9px; align-self: flex-end; }
+.device-wordmark { display: flex; align-items: center; gap: 9px; color: #1c2b12; }
+.wm-mark {
+  width: 20px; height: 20px; border-radius: 5px; padding: 3px; flex: none;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px;
+  background: #1c2b12;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 1px 0 rgba(255,255,255,.32);
+}
+.wm-mark i { border-radius: 1px; background: #c4e058; }
+.wm-stack { display: flex; flex-direction: column; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
+.wm-stack b { font-size: 14px; font-weight: 900; letter-spacing: 2.8px; }
+.wm-stack small { margin-top: 5px; font-size: 9px; font-weight: 750; letter-spacing: 3px; color: #3b5522; }
 .device-head-status { display: none; }
 .head-controls { display: flex; align-items: center; gap: 8px; }
 
@@ -543,8 +546,9 @@ body.is-fullscreen-ui .device {
 @media (max-width: 560px) {
   :root { --tile: clamp(38px, 10.4vw, 46px); --cell-gap: 8px; --rail-w: 48px; --row-gap: 7px; }
   .shell { padding: 12px 12px 14px; border-radius: 24px 24px 34px 34px; }
-  .wm-stack b { font-size: 12px; letter-spacing: 1.8px; }
-  .wm-stack small { font-size: 8px; letter-spacing: 1.2px; }
+  .wm-mark { width: 17px; height: 17px; padding: 2.5px; }
+  .wm-stack b { font-size: 12px; letter-spacing: 2px; }
+  .wm-stack small { margin-top: 4px; font-size: 8px; letter-spacing: 2.2px; }
   .head-controls { gap: 5px; }
   .mode-rocker { width: 120px; height: 26px; }
   .rocker-opt { font-size: 9px; }
