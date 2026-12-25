@@ -81,13 +81,9 @@ button:disabled { cursor: not-allowed; }
 .brand-mark i:nth-child(2) { background: #28cfe6; }
 .brand-mark i:nth-child(3) { background: #9b5cf6; }
 .brand-mark i:nth-child(4) { background: #35d47a; }
-.brand-title { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 900; letter-spacing: .8px; color: #f5fae9; }
-.brand-tag {
-  font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: 1.4px; color: var(--lime-bright);
-  padding: 3px 6px; border-radius: 5px;
-  background: rgba(182,217,74,.12); border: 1px solid rgba(182,217,74,.28);
-}
+.brand-title { font-size: 14px; font-weight: 800; letter-spacing: 2.2px; color: #f3f8ec; }
 .brand-sub { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; margin-top: 2px; }
+.brand-sub b { color: var(--lime-bright); font-weight: 750; letter-spacing: .6px; }
 
 .top-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .icon-btn {
@@ -148,14 +144,10 @@ button:disabled { cursor: not-allowed; }
 .device-wordmark { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; letter-spacing: 2.6px; color: #1d2d14; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
 .wm-reg { font-size: 8px; vertical-align: super; margin-left: -4px; }
 .wm-by {
-  display: inline-flex; align-items: center; gap: 5px;
-  margin-left: 10px; padding: 2px 8px 2px 7px; border-radius: 6px;
-  background: rgba(29,45,20,.13); border: 1px solid rgba(29,45,20,.34);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
-  font-size: 12px; font-weight: 900; letter-spacing: 1.1px; color: #1b2b10;
+  margin-left: 11px; padding-left: 11px; border-left: 1px solid rgba(29,45,20,.35);
+  font-size: 12px; font-weight: 800; letter-spacing: 1.4px; color: #233917;
   text-shadow: 0 1px 0 rgba(255,255,255,.35);
 }
-.wm-by::before { content: ''; width: 5px; height: 5px; border-radius: 1px; background: #1b2b10; transform: rotate(45deg); }
 .wm-bars { display: flex; gap: 2px; margin-right: 2px; }
 .wm-bars i { width: 4px; height: 14px; border-radius: 1px; background: #1d2d14; }
 .wm-bars i:last-child { height: 9px; align-self: flex-end; }
@@ -530,6 +522,19 @@ body.is-fullscreen-ui .device {
 .link-text small { display: block; font-size: 10px; color: var(--text-faint); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .link-arrow { color: var(--lime); font-size: 15px; }
 
+/* 信息弹窗 */
+#infoModal { z-index: 60; }
+.info-card { width: min(500px, 100%); }
+.info-lead { font-size: 13px; line-height: 1.7; color: var(--text-dim); margin: 0 0 16px; }
+.info-section { margin-top: 15px; }
+.info-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.info-legend .legend-row { padding: 0; border: 0; }
+.info-tip { margin: 8px 0 0; font-size: 11px; line-height: 1.6; color: var(--text-faint); }
+.info-list { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--text-dim); }
+.info-list li { margin: 4px 0; }
+.info-list b { color: var(--text); }
+.info-card .modal-actions { margin-top: 18px; }
+
 .result-stars { font-size: 30px; letter-spacing: 6px; margin: 4px 0 14px; color: #ffd23f; text-shadow: 0 0 18px rgba(255,210,63,.5); }
 .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin: 14px 0; }
 .result-cell { padding: 11px 13px; border-radius: 11px; background: rgba(4,16,12,.55); border: 1px solid rgba(164,206,148,.1); }
@@ -560,9 +565,9 @@ body.is-fullscreen-ui .device {
   :root { --tile: clamp(38px, 10.4vw, 46px); --cell-gap: 8px; --rail-w: 48px; --row-gap: 7px; }
   .shell { padding: 12px 12px 14px; border-radius: 24px 24px 34px 34px; }
   .device-wordmark { font-size: 12px; letter-spacing: 1.6px; }
-  .wm-by { font-size: 10px; letter-spacing: .5px; margin-left: 6px; padding: 2px 6px 2px 5px; gap: 4px; }
-  .brand-title { font-size: 14px; gap: 6px; }
-  .brand-tag { font-size: 8px; letter-spacing: 1px; padding: 2px 5px; }
+  .wm-by { font-size: 10px; letter-spacing: .8px; margin-left: 7px; padding-left: 7px; }
+  .top-actions { gap: 6px; }
+  .icon-btn { width: 36px; height: 36px; }
   .device-head-status { display: none; }
   .mode-rocker { width: 94px; height: 26px; }
   .face-plate { padding: 12px 10px; }

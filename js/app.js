@@ -8,6 +8,7 @@
   const E = window.CipherEngine;
   const A = window.CipherAudio;
   const STORE_KEY = 'ciphermachine.save.v1';
+  const INFO_SEEN_KEY = 'ciphermachine.info.seen.v1';
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -599,6 +600,16 @@
     resumeTimer();
   }
 
+  function openInfo() {
+    $('#infoModal').hidden = false;
+    pauseTimer();
+  }
+  function closeInfo() {
+    $('#infoModal').hidden = true;
+    try { localStorage.setItem(INFO_SEEN_KEY, '1'); } catch (e) {}
+    resumeTimer();
+  }
+
   function openSettings(tab) {
     $('#settingsPanel').hidden = false;
     setSettingsTab(tab || 'stage');
@@ -780,6 +791,13 @@
       toast(`已切换至 L${t.level} · ${t.name}（${t.minutes} 分钟）`);
     });
 
+    // 信息弹窗（玩法 + 仓库 / 频道）
+    $('#infoBtn').addEventListener('click', () => { A.select(); openInfo(); });
+    $('#infoClose').addEventListener('click', closeInfo);
+    $('#infoStart').addEventListener('click', closeInfo);
+    $('#infoModal').addEventListener('click', e => { if (e.target.id === 'infoModal') closeInfo(); });
+    $('#reopenInfoBtn').addEventListener('click', () => { A.select(); closeSettings(); openInfo(); });
+
     // 控制台（设置 / 关卡 / 玩法 / 档案）
     $('#settingsBtn').addEventListener('click', () => openSettings('stage'));
     $('#settingsClose').addEventListener('click', closeSettings);
@@ -829,10 +847,12 @@
     });
 
     document.addEventListener('keydown', e => {
-      const overlayOpen = !$('#modal').hidden || !$('#settingsPanel').hidden;
+      const overlayOpen = !$('#modal').hidden || !$('#settingsPanel').hidden || !$('#infoModal').hidden;
       if (overlayOpen) {
         if (e.key === 'Escape') {
-          if (!$('#modal').hidden) closeModal(); else closeSettings();
+          if (!$('#infoModal').hidden) closeInfo();
+          else if (!$('#modal').hidden) closeModal();
+          else closeSettings();
         }
         if (e.key === 'Enter' && $('#jumpInput')) {
           const btn = $('#modalActions').querySelector('[data-act="jump-confirm"]');
@@ -884,4 +904,7 @@
   } else {
     startPuzzle(save.mode || 'basic', (save.mode && save.stage[save.mode]) || 1);
   }
+  let infoSeen = false;
+  try { infoSeen = localStorage.getItem(INFO_SEEN_KEY) === '1'; } catch (e) {}
+  if (!infoSeen) openInfo();
 })();

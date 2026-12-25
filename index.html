@@ -25,12 +25,15 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div>
-          <div class="brand-title">XiaoMao <span class="brand-tag">CIPHER MACHINE</span></div>
-          <div class="brand-sub">超级密码机 · 逻辑推理终端</div>
+          <div class="brand-title">CIPHER MACHINE</div>
+          <div class="brand-sub">超级密码机 · <b>XiaoMao</b></div>
         </div>
       </div>
 
       <div class="top-actions">
+        <button class="icon-btn" id="infoBtn" title="玩法与社区信息" aria-label="查看玩法与社区信息">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".8" fill="currentColor" stroke="none"/></svg>
+        </button>
         <button class="icon-btn" id="fullscreenBtn" title="沉浸全屏（仅显示机器）" aria-label="进入全屏">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-3v3a2 2 0 0 1-2 2h-3"/></svg>
         </button>
@@ -132,6 +135,53 @@
     </div>
   </div>
 
+  <!-- 信息弹窗：玩法引导 + 仓库 / 频道 -->
+  <div class="modal-backdrop" id="infoModal" hidden>
+    <div class="modal-card info-card" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <button class="modal-close" id="infoClose" aria-label="关闭">×</button>
+      <div class="modal-eyebrow">WELCOME · XiaoMao</div>
+      <h2 id="infoTitle">超级密码机</h2>
+      <p class="info-lead">推理出 4 位隐藏密码，每位取自 6 种颜色。每行提交后，右侧反馈轨会给出线索，锁定唯一答案。</p>
+
+      <div class="info-section">
+        <div class="mini-label">提示图例</div>
+        <div class="info-legend">
+          <div class="legend-row"><span class="legend-swatch green"></span><span><b>绿</b> 颜色 ✓ 位置 ✓</span></div>
+          <div class="legend-row"><span class="legend-swatch white"></span><span><b>白</b> 颜色 ✓ 位置 ✗</span></div>
+          <div class="legend-row"><span class="legend-swatch black"></span><span><b>黑</b> 颜色 ✗ 排除</span></div>
+        </div>
+        <p class="info-tip">「划线」逐格给提示；机身上拨到「圆点」后改为 2×2 圆点数量提示（重复颜色按频次抵消去重）。</p>
+      </div>
+
+      <div class="info-section">
+        <div class="mini-label">快速上手</div>
+        <ul class="info-list">
+          <li>点大色键选色，再点空格填入；点已填色块可直接循环换色，右键清空单格。</li>
+          <li>旋转右下角橙色旋钮提交验证；带锁定标记的预置线索行可直接用于推理。</li>
+          <li>验证次数用完或倒计时归零即失败；拨片可随时切换划线 / 圆点模式。</li>
+        </ul>
+      </div>
+
+      <div class="info-section">
+        <div class="mini-label">关注与源码</div>
+        <div class="link-list">
+          <a class="link-row" href="https://github.com/xiaomaoJT/CipherMachine" target="_blank" rel="noopener noreferrer">
+            <span class="link-ico">GH</span>
+            <span class="link-text"><b>GitHub 仓库</b><small>github.com/xiaomaoJT/CipherMachine</small></span>
+            <span class="link-arrow">↗</span>
+          </a>
+          <a class="link-row" href="https://t.me/ListenToMao" target="_blank" rel="noopener noreferrer">
+            <span class="link-ico tg">TG</span>
+            <span class="link-text"><b>Telegram 频道</b><small>t.me/ListenToMao</small></span>
+            <span class="link-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="modal-actions"><button class="btn-primary" id="infoStart">开始破译</button></div>
+    </div>
+  </div>
+
   <!-- 收纳面板：关卡 / 玩法 / 档案 / 设置 -->
   <div class="modal-backdrop" id="settingsPanel" hidden>
     <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="控制台">
@@ -226,19 +276,8 @@
         <section class="settings-pane" data-pane="system" hidden>
           <div class="panel-card">
             <div class="card-head"><span class="eyebrow">ABOUT / 关于与社区</span></div>
-            <p class="about-note">CipherMachine · 超级密码机，由 <b>XiaoMao</b> 设计与维护。欢迎 Star、提交 Issue，或到频道交流解题与更新。</p>
-            <div class="link-list">
-              <a class="link-row" href="https://github.com/xiaomaoJT/CipherMachine" target="_blank" rel="noopener noreferrer">
-                <span class="link-ico">GH</span>
-                <span class="link-text"><b>GitHub 仓库</b><small>github.com/xiaomaoJT/CipherMachine</small></span>
-                <span class="link-arrow">↗</span>
-              </a>
-              <a class="link-row" href="https://t.me/ListenToMao" target="_blank" rel="noopener noreferrer">
-                <span class="link-ico tg">TG</span>
-                <span class="link-text"><b>Telegram 频道</b><small>t.me/ListenToMao</small></span>
-                <span class="link-arrow">↗</span>
-              </a>
-            </div>
+            <p class="about-note">CipherMachine · 超级密码机，由 <b>XiaoMao</b> 设计与维护。</p>
+            <button class="setting-row" id="reopenInfoBtn"><span>查看玩法与社区信息</span><b>打开 ↗</b></button>
           </div>
           <div class="panel-card">
             <div class="card-head"><span class="eyebrow">AUDIO / 音效</span></div>
