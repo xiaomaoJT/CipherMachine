@@ -141,16 +141,20 @@ button:disabled { cursor: not-allowed; }
 }
 .shell-rim { position: absolute; inset: 5px; border-radius: 26px 26px 38px 38px; border: 1px solid rgba(255,255,255,.18); pointer-events: none; }
 .device-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 11px; }
-.device-wordmark { display: inline-flex; align-items: center; gap: 8px; color: #1c2b12; }
-.device-wordmark b {
-  font-size: 15px; font-weight: 900; letter-spacing: 1.1px; line-height: 1;
-  text-shadow: 0 1px 0 rgba(255,255,255,.32);
+.device-wordmark {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 900; letter-spacing: 2.3px; color: #1d2d14; line-height: 1;
+  text-shadow: 0 1px 0 rgba(255,255,255,.3);
 }
+.wm-bars { display: flex; align-items: flex-end; gap: 2px; margin-right: 1px; }
+.wm-bars i { width: 3px; height: 14px; border-radius: 1px; background: #1d2d14; }
+.wm-bars i:last-child { height: 9px; }
 .wm-tag {
-  display: inline-block; padding: 2px 6px 1px; border-radius: 4px;
-  border: 1px solid rgba(28,43,18,.28);
-  background: rgba(28,43,18,.045);
-  font-size: 8px; font-weight: 800; letter-spacing: .6px; line-height: 1.2;
+  position: absolute; top: -8px; left: calc(100% - 2px);
+  padding: 1px 4px; border-radius: 3px;
+  background: #1d2d14; color: #d6ec7a;
+  font-size: 7px; font-weight: 800; letter-spacing: .4px; line-height: 1.25;
+  text-shadow: none; white-space: nowrap;
   box-shadow: 0 1px 0 rgba(255,255,255,.3);
 }
 .device-head-status { display: none; }
@@ -547,9 +551,10 @@ body.is-fullscreen-ui .device {
 @media (max-width: 560px) {
   :root { --tile: clamp(38px, 10.4vw, 46px); --cell-gap: 8px; --rail-w: 48px; --row-gap: 7px; }
   .shell { padding: 12px 12px 14px; border-radius: 24px 24px 34px 34px; }
-  .device-wordmark { gap: 6px; }
-  .device-wordmark b { font-size: 13px; letter-spacing: .8px; }
-  .wm-tag { font-size: 7px; padding: 1.5px 4px 1px; letter-spacing: .4px; }
+  .device-wordmark { font-size: 12px; letter-spacing: 1.8px; gap: 5px; }
+  .wm-bars i { width: 3px; height: 12px; }
+  .wm-bars i:last-child { height: 8px; }
+  .wm-tag { top: -7px; font-size: 6.5px; padding: 1px 3.5px; letter-spacing: .3px; }
   .head-controls { gap: 5px; }
   .mode-rocker { width: 120px; height: 26px; }
   .rocker-opt { font-size: 9px; }
