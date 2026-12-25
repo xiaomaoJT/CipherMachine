@@ -376,14 +376,21 @@
     const r = state.rows[row];
     if (r.locked || r.pinned[col]) return;
     const cur = r.colors[col];
+    const isSelected = state.selectedCell && state.selectedCell.row === row && state.selectedCell.col === col;
     if (cur == null) {
       paintCell(row, col, state.selectedColor);
-    } else {
-      // 点已填色块循环换色，同步当前画笔，单手即可完成全部填色
+    } else if (isSelected) {
+      // 再次点已选中的方块：循环换色，同步当前画笔，保留单手快捷操作
       const next = (cur + 1) % E.COLOR_COUNT;
       state.selectedColor = next;
       paintCell(row, col, next);
       syncLeds();
+    } else {
+      // 首次点已填方块：仅选中，随后可点下方色键直接替换该格颜色
+      state.selectedCell = { row, col };
+      A.select();
+      syncBoard();
+      persist();
     }
   }
 
@@ -799,10 +806,19 @@
     $('#ledStrip').addEventListener('click', e => {
       const led = e.target.closest('.led');
       if (!led || state.status !== 'playing') return;
-      state.selectedColor = Number(led.dataset.color);
-      A.select();
+      const color = Number(led.dataset.color);
+      state.selectedColor = color;
+      const sel = state.selectedCell;
+      const row = sel && state.rows[sel.row];
+      const editable = row && !row.locked && sel.row === state.activeRow && !row.pinned[sel.col];
+      if (editable) {
+        // 有选中可编辑方块时，点色键直接替换该格颜色；选中态保留便于连续试色
+        paintCell(sel.row, sel.col, color);
+      } else {
+        A.select();
+        persist();
+      }
       syncLeds();
-      persist();
     });
 
     $('#knobBtn').addEventListener('click', submitRow);
