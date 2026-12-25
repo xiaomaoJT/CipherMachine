@@ -610,7 +610,7 @@ body.is-fullscreen-ui .device {
 
 /* 手机沉浸全屏：收紧纵向留白，使机身宽度撑满屏幕且整机完整可见 */
 @media (max-width: 560px) {
-  body.is-fullscreen-ui { --row-gap: 0px; }
+  body.is-fullscreen-ui { --row-gap: 6px; }
   body.is-fullscreen-ui .device-pegs { top: -10px; }
   body.is-fullscreen-ui .device-pegs .peg { height: 24px; }
   body.is-fullscreen-ui .shell { padding: 7px 12px 7px; }
