@@ -3,7 +3,7 @@
 > 一款致敬复古掌机质感的逻辑推理游戏：在 4 × 7 矩阵中，用有限的验证次数破译 4 位隐藏密码。
 > 由 **XiaoMao** 设计与维护。
 
-[GitHub 仓库](https://github.com/xiaomaoJT/CipherMachine) · [Telegram 频道](https://t.me/ListenToMao)
+[在线试玩（GitHub Pages）](https://xiaomaojt.github.io/CipherMachine/) · [GitHub 仓库](https://github.com/xiaomaoJT/CipherMachine) · [Telegram 频道](https://t.me/ListenToMao)
 
 ---
 
@@ -84,11 +84,12 @@ node tests/engine.test.js
 
 ## 部署
 
-本项目为纯静态站点，**默认不开启自动部署**，每次改动只提交并推送到 `main`，部署由维护者按需手动执行。
+本项目为纯静态站点，当前已由维护者手动启用 GitHub Pages，从 `main` 分支根目录发布：
 
-需要发布时，可在 GitHub 仓库 **Settings → Pages → Build and deployment** 中手动选择 `Deploy from a branch` / `main` / `/ (root)`，或把整个目录手动上传到任意静态托管服务（Vercel、Netlify、对象存储等）。
-
+- 在线地址：<https://xiaomaojt.github.io/CipherMachine/>
 - 仓库地址：<https://github.com/xiaomaoJT/CipherMachine>
+
+日常开发只做提交与推送，不主动变更部署配置或新增自动部署流程；如需调整发布方式，请手动在 **Settings → Pages → Build and deployment** 中操作，或把整个目录手动上传到任意静态托管服务（Vercel、Netlify、对象存储等）。
 
 ---
 
